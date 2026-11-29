@@ -14,5 +14,5 @@
   "dependencyDashboard": true,
   "flux": {
     "managerFilePatterns": ["/\\.ya?ml$/"]
-   }
+  }
 }
