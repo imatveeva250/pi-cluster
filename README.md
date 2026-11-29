@@ -9,6 +9,15 @@ You can see it running at [status.matveeva.dev](https://status.matveeva.dev).
 
 [![check](https://github.com/imatveeva250/pi-cluster/actions/workflows/check.yaml/badge.svg)](https://github.com/imatveeva250/pi-cluster/actions/workflows/check.yaml)
 
+## If you have two minutes
+
+- [The night CoreDNS restarted and the node went NotReady](docs/postmortems/2026-11-11-coredns-memory-pressure.md):
+  one cause, three symptoms, and the alert that told the truth.
+- [Why the node now reserves memory](docs/decisions/0010-node-memory-reservations.md): the
+  decision that came out of that night.
+- [Restore a PVC](docs/runbooks/restore-a-pvc.md): the restore I tested, including the try
+  that failed.
+
 ## How this started
 
 I started in July by deploying a few apps and breaking a lot of things along the way (the
@@ -131,6 +140,9 @@ and record what I did in the table at the end.
 | `.github/workflows` | The GitHub Actions workflow that runs `scripts/check.sh` |
 | `renovate.json` | Renovate settings |
 
+The folders are called `staging` because I started from the Flux example layout. There is
+only one cluster, and this is it.
+
 Flux applies it as five Kustomizations, in this order:
 
 | Kustomization | Path | Depends on |
@@ -182,3 +194,7 @@ Flux applies it as five Kustomizations, in this order:
 |---|---|---|---|---|
 | eMudhra intermediate CA key compromise | 2026-10-20 | cloudflared (both tunnels); the node's CA store; images with their own CA store (cluster-status, publicendpoint-operator); Flux | cloudflared upgraded to 2026.10.2, then 2026.10.5; node `ca-certificates` updated; cluster-status and publicendpoint-operator rebuilt on a current Python base image; Flux upgraded to 2.10.0 (Go 1.27.3) | Mitigated |
 | Tailworm (Tailscale SSH and serve flaws; bulletins TS-2026-014 to TS-2026-017) | 2026-10-25 | Tailscale on the node and the operator proxies | Verified that Tailscale SSH is off on every node and proxy and that no serve forward points at a Unix socket; removed the default Tailscale SSH policy rule. Node on 1.104.4 since 2026-10-28; operator and proxies upgraded to 1.104.4 on 2026-11-11 | Fixed |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
