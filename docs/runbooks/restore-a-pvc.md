@@ -151,12 +151,22 @@ Open the web vault and log in with the exact email the account was created with,
 the items. Clients that talked to the app while it was down may need one new login.
 
 
-## Check a backup without touching the app
+## Non-destructive restore test
 
-To see that a backup can be restored without stopping anything, run a pod like the one
-above with an `emptyDir` as the target instead of the PVC, and compare the restored
-database with the live one (users, items, newest change, `rsa_key.pem` hash). I did this
-before the drill; it changes nothing.
+A CronJob does this every Sunday at 05:15: it restores the newest snapshot into an
+`emptyDir` and checks it, without touching the app
+([0014](../decisions/0014-weekly-restore-check.md)). To run it now:
+
+```bash
+kubectl create job restore-check-manual -n vaultwarden --from=cronjob/vaultwarden-restore-check
+kubectl logs -n vaultwarden job/restore-check-manual -f
+```
+
+Check: the log ends with `restore check finished`. Delete the Job afterwards.
+
+For a deeper look, run a pod like the one above with an `emptyDir` as the target instead of
+the PVC, and compare the restored database with the live one (users, items, newest change,
+`rsa_key.pem` hash). I did this before the drill; it changes nothing.
 
 ## Restore without the cluster
 
