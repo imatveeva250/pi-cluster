@@ -16,7 +16,7 @@ The HelmRelease had no `values:` block: all values came from the SOPS-encrypted 
 
 ## Decision
 
-- **Operator resources in a plain `values:` block** in the HelmRelease (`operatorConfig.resources`): requests 10m CPU and 48Mi memory, limit 128Mi. Flux merges `valuesFrom` first and `values` on top, so the OAuth values stay encrypted and the resources stay readable in Git. Resources are not secrets.
+- **Operator resources in a plain `values:` block** in the HelmRelease (`operatorConfig.resources`): requests 10m CPU and 64Mi memory, limit 128Mi. Flux merges `valuesFrom` first and `values` on top, so the OAuth values stay encrypted and the resources stay readable in Git. Resources are not secrets.
 - **Proxy resources in a cluster-scoped `ProxyClass` named `default`**: requests 10m CPU and 32Mi memory, limit 128Mi (generous on purpose: 84 MiB was seen once in October). The chart value `proxyConfig.defaultProxyClass: default` makes the operator use it for every Ingress without a class of its own, so new Tailscale Ingresses get resources without extra configuration.
 - **A new Flux Kustomization, `infrastructure-configs`**, for objects that use CRDs installed by `infrastructure-controllers`. It `dependsOn` `infrastructure-controllers`, which now has `wait: true`, so it is only Ready when its HelmReleases are healthy and the CRDs exist. This is the same split as `monitoring-controllers` and `monitoring-configs`. If the `ProxyClass` sat next to the HelmRelease, a rebuild from scratch would apply it before Helm installed the CRD, and the whole Kustomization would fail with `no matches for kind "ProxyClass"`.
 - **Two pull requests, in order**: first the `ProxyClass` (it existed, nothing used it, nothing restarted), then the default class in the chart values. The other way round, the operator would have pointed the proxies at a class that didn't exist yet.
@@ -29,6 +29,7 @@ The HelmRelease had no `values:` block: all values came from the SOPS-encrypted 
 - `infrastructure-controllers` takes a little longer to become Ready, because Flux now checks the health of its objects instead of only applying them.
 - The operator's settings are in two places: OAuth in the encrypted Secret, everything else in `values:`.
 - Before each change I rendered the chart with the old and new values and compared them. The render doesn't need the OAuth values: they are the same on both sides, so the diff only shows the change.
+- Measured again on 5 December 2026: the operator's 7-day peak was 56 MiB, above its 48Mi request. A pod above its request is among the first the kubelet evicts under memory pressure, and Renovate (the intended first victim) only runs a few minutes every six hours. The operator request was raised to 64Mi.
 - Alternatives considered:
   - **Resources inside the encrypted values Secret.** One values source, but nobody can read the resources without decrypting, and every change is a SOPS edit.
   - **A `ProxyClass` set per Ingress** (`tailscale.com/proxy-class` label). More control per app, but four places to keep in sync, and a new Ingress without the label gets no resources.
