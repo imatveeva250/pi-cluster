@@ -5,4 +5,5 @@ resources:
   - ../../base/vaultwarden
   - ingress.yaml
   - backup.yaml
+  - restore-check.yaml
   - backup-credentials.sops.yaml

@@ -1,0 +1,88 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vaultwarden-restore-check
+spec:
+  schedule: "15 5 * * 0"
+  timeZone: Europe/Amsterdam
+  startingDeadlineSeconds: 3600
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app: vaultwarden-restore-check
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: restore-check
+              image: ghcr.io/imatveeva250/pvc-backup:0.2.0
+              # The image's entrypoint is backup.sh; command replaces it.
+              command:
+                - /usr/local/bin/restore-check.sh
+              env:
+                - name: RESTIC_TAG
+                  value: vaultwarden
+                - name: SQLITE_DBS
+                  value: db.sqlite3
+                - name: CHECK_SQL
+                  value: SELECT count(*) FROM users;
+                - name: EXPECT_FILES
+                  value: rsa_key.pem
+                - name: MAX_AGE_HOURS
+                  value: "48"
+                - name: AWS_DEFAULT_REGION
+                  value: auto
+                - name: RESTIC_CACHE_DIR
+                  value: /cache
+                - name: TMPDIR
+                  value: /tmp
+                # The Secret's own HC_PING_URL belongs to the backup. env wins over
+                # envFrom, so this job reports to its own healthchecks.io check.
+                - name: HC_PING_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: vaultwarden-backup
+                      key: HC_RESTORE_PING_URL
+              envFrom:
+                - secretRef:
+                    name: vaultwarden-backup
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: restore
+                  mountPath: /restore
+                - name: cache
+                  mountPath: /cache
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            # No PVC on purpose: the check only reads the off-site copy.
+            - name: restore
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: cache
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
