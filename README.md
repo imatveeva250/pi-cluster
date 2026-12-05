@@ -9,15 +9,6 @@ You can see it running at [status.matveeva.dev](https://status.matveeva.dev).
 
 [![check](https://github.com/imatveeva250/pi-cluster/actions/workflows/check.yaml/badge.svg)](https://github.com/imatveeva250/pi-cluster/actions/workflows/check.yaml)
 
-## If you have two minutes
-
-- [The night CoreDNS restarted and the node went NotReady](docs/postmortems/2026-11-11-coredns-memory-pressure.md):
-  one cause, three symptoms, and the alert that told the truth.
-- [Why the node now reserves memory](docs/decisions/0010-node-memory-reservations.md): the
-  decision that came out of that night.
-- [Restore a PVC](docs/runbooks/restore-a-pvc.md): the restore I tested, including the try
-  that failed.
-
 ## How this started
 
 I started in July by deploying a few apps and breaking a lot of things along the way (the
