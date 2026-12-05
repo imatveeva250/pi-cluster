@@ -108,9 +108,13 @@ If GitHub is down, the cluster keeps running the last revision Flux fetched; onl
 wait until it's back ([2026-11-04](docs/postmortems/2026-11-04-github-outage.md)).
 
 Vaultwarden is backed up every night to Cloudflare R2 with restic, encrypted before it leaves
-the Pi ([0008](docs/decisions/0008-backups-restic-r2.md)). A backup I never restored is only a hope, so I
-deleted its PVC on purpose and brought it back ([runbook](docs/runbooks/restore-a-pvc.md)). The
-first try failed, and the runbook now has the checks that would have stopped me.
+the Pi ([0008](docs/decisions/0008-backups-restic-r2.md)). A backup I never restored is only a hope, so
+every Sunday a job restores the newest snapshot into a scratch volume and checks that the
+database is intact and not empty, without touching the app
+([0014](docs/decisions/0014-weekly-restore-check.md)). If that fails, or doesn't run, I get an
+alert. Before that I also deleted the PVC on purpose once and brought it back
+([runbook](docs/runbooks/restore-a-pvc.md)). The first try failed, and the runbook now has the
+checks that would have stopped me.
 
 My mistakes in YAML (a missing dash, a wrong file name) used to show up only when Flux failed on the live cluster. Now a small script lints the apps and checks them against the Kubernetes schemas. It also fails when a secret file was never encrypted, or holds a value that isn't encrypted. I run it before pushing, and GitHub Actions runs it on every pull request. `main` only accepts changes through a pull request with a green check, because in GitOps merging is deploying ([0009](docs/decisions/0009-ci-github-actions.md)). For now the manifest checks only cover the apps.
 
@@ -132,7 +136,7 @@ and record what I did in the table at the end.
 | `monitoring/controllers` | The kube-prometheus-stack HelmRelease and its secrets |
 | `monitoring/configs` | My own alert rules |
 | `apps/base` | The base manifests for each app |
-| `apps/staging` | Per app: ingress, tunnel, public endpoint check, backup CronJob, secrets |
+| `apps/staging` | Per app: ingress, tunnel, public endpoint check, backup and restore check CronJobs, secrets |
 | `docs/decisions` | Architecture decision records |
 | `docs/postmortems` | Incident write-ups |
 | `docs/runbooks` | Step-by-step procedures I have tested |
@@ -170,6 +174,7 @@ Flux applies it as five Kustomizations, in this order:
 | [0011](docs/decisions/0011-renovate-fine-grained-token.md) | A fine-grained GitHub token for Renovate | Token limited to four repositories and the permissions Renovate uses, expires yearly; classic token revoked |
 | [0012](docs/decisions/0012-unattended-upgrades.md) | Automatic Debian updates on the node, reboots stay manual | `unattended-upgrades` with Debian's default origins and Tailscale at 04:30, no automatic reboot; Raspberry Pi packages and the reboot in the monthly patch session |
 | [0013](docs/decisions/0013-tailscale-resources-infrastructure-configs.md) | Tailscale resources through a default ProxyClass, in a separate configs layer | Operator resources in plain HelmRelease values, proxy resources in a default ProxyClass; new `infrastructure-configs` Kustomization after the controllers |
+| [0014](docs/decisions/0014-weekly-restore-check.md) | A weekly restore check for the backups | Every Sunday the newest snapshot is restored into a scratch volume and checked: age, integrity, data present, key file; own healthchecks.io check |
 
 ## Postmortems
 
