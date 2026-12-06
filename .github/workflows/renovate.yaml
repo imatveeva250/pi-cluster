@@ -1,0 +1,25 @@
+name: renovate
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: renovate
+
+jobs:
+  renovate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Run Renovate
+        uses: renovatebot/github-action@v48.0.1
+        with:
+          renovate-version: 44.251.0
+          token: ${{ secrets.RENOVATE_TOKEN }}
+        env:
+          RENOVATE_PLATFORM: github
+          RENOVATE_AUTODISCOVER: "false"
+          RENOVATE_GIT_AUTHOR: "Renovate Bot <bot@renovateapp.com>"
+          RENOVATE_REPOSITORIES: '["imatveeva250/pi-cluster", "imatveeva250/cluster-status", "imatveeva250/publicendpoint-operator", "imatveeva250/pvc-backup"]'
