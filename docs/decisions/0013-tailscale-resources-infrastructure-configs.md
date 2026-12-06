@@ -29,7 +29,7 @@ The HelmRelease had no `values:` block: all values came from the SOPS-encrypted 
 - `infrastructure-controllers` takes a little longer to become Ready, because Flux now checks the health of its objects instead of only applying them.
 - The operator's settings are in two places: OAuth in the encrypted Secret, everything else in `values:`.
 - Before each change I rendered the chart with the old and new values and compared them. The render doesn't need the OAuth values: they are the same on both sides, so the diff only shows the change.
-- Measured again on 5 December 2026: the operator's 7-day peak was 56 MiB, above its 48Mi request. A pod above its request is among the first the kubelet evicts under memory pressure, and Renovate (the intended first victim) only runs a few minutes every six hours. The operator request was raised to 64Mi.
+- Measured again on 5 December 2026: the operator's 7-day peak was 56 MiB, above its 48Mi request. A pod above its request is among the first the kubelet evicts under memory pressure, and Renovate (the intended first victim) only runs a few minutes every six hours. The operator request was raised to 64Mi. Since 2026-12-06 Renovate no longer runs on the node ([0015](0015-renovate-on-github-actions.md)).
 - Alternatives considered:
   - **Resources inside the encrypted values Secret.** One values source, but nobody can read the resources without decrypting, and every change is a SOPS edit.
   - **A `ProxyClass` set per Ingress** (`tailscale.com/proxy-class` label). More control per app, but four places to keep in sync, and a new Ingress without the label gets no resources.
