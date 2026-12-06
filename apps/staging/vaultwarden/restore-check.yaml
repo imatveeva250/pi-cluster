@@ -27,7 +27,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: restore-check
-              image: ghcr.io/imatveeva250/pvc-backup:0.2.0
+              image: ghcr.io/imatveeva250/pvc-backup:0.2.1
               # The image's entrypoint is backup.sh; command replaces it.
               command:
                 - /usr/local/bin/restore-check.sh
