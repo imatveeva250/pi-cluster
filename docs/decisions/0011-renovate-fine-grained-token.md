@@ -6,7 +6,7 @@ Accepted (2026-11-17)
 
 ## Context
 
-Renovate runs as a CronJob in the cluster and needs a GitHub token to read the repositories and to open branches and pull requests. Since it was set up, it used a classic personal access token (`renovate-pi`). A classic token works with broad scopes: this one could write to every repository I own, and it never expired.
+Renovate runs as a CronJob in the cluster (since [0015](0015-renovate-on-github-actions.md) on GitHub Actions, where the token is a repository secret) and needs a GitHub token to read the repositories and to open branches and pull requests. Since it was set up, it used a classic personal access token (`renovate-pi`). A classic token works with broad scopes: this one could write to every repository I own, and it never expired.
 
 The token is stored in a SOPS-encrypted Secret (`renovate-container-env`, key `RENOVATE_TOKEN`), so it can't be read from Git. But it is also an environment variable in every Renovate pod, and it is decrypted on my laptop whenever I edit the Secret. A leak from any of those places would have given write access to all my repositories, with no end date.
 

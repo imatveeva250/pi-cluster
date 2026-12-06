@@ -27,8 +27,8 @@ both public sites answered within a few minutes of the reboot.
 - If you are connected to the Pi over Tailscale (`echo $SSH_CONNECTION` shows a `100.x`
   address), the upgrade of the `tailscale` package restarts `tailscaled` and drops the SSH
   session in the middle of apt. Run the upgrade inside `tmux` (step 4), so it keeps going.
-- Pick a quiet moment: not right before the 03:30 backup, not on a Renovate slot (00, 06, 12,
-  18 UTC), and not while something else is rolling out.
+- Pick a quiet moment: not right before the 03:30 backup, and not while something else is
+  rolling out.
 
 ## Steps
 

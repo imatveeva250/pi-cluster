@@ -21,6 +21,7 @@ different goal: run it properly and document everything that is happening with m
 flowchart LR
     subgraph github[GitHub]
         repo[pi-cluster repo]
+        renovate[Renovate on GitHub Actions]
         renovate_prs[Renovate pull requests]
     end
 
@@ -31,7 +32,6 @@ flowchart LR
         cfd[cloudflared tunnels]
         prom[Prometheus and Alertmanager]
         pe[PublicEndpoint operator]
-        renovate[Renovate CronJob]
     end
 
     repo -->|pulls and applies| flux
@@ -111,7 +111,9 @@ My mistakes in YAML (a missing dash, a wrong file name) used to show up only whe
 
 Renovate opens a pull request for every new image or chart version. I read them before
 merging, and for bigger Helm chart upgrades I render the old and the new chart with my own
-values and compare the output first.
+values and compare the output first. Renovate itself runs on GitHub Actions every six hours,
+not on the Pi: it changes the cluster, so it shouldn't depend on it
+([0015](docs/decisions/0015-renovate-on-github-actions.md)).
 
 When something goes wrong, I write a postmortem. When I make a decision that matters, I
 write it down as an ADR. When a security advisory comes out, I check whether it affects me
@@ -122,7 +124,7 @@ and record what I did in the table at the end.
 | Path | What's in it |
 |---|---|
 | `clusters/staging` | Where Flux starts: the Kustomizations below, and Flux itself (`flux-system`) |
-| `infrastructure/controllers` | Renovate, the PublicEndpoint operator and the Tailscale operator |
+| `infrastructure/controllers` | The PublicEndpoint operator and the Tailscale operator |
 | `infrastructure/configs` | Objects that use the controllers' CRDs: the default Tailscale ProxyClass |
 | `monitoring/controllers` | The kube-prometheus-stack HelmRelease and its secrets |
 | `monitoring/configs` | My own alert rules |
@@ -132,7 +134,7 @@ and record what I did in the table at the end.
 | `docs/postmortems` | Incident write-ups |
 | `docs/runbooks` | Step-by-step procedures I have tested |
 | `scripts/check.sh` | The checks CI runs on every push; I run them before pushing too |
-| `.github/workflows` | The GitHub Actions workflow that runs `scripts/check.sh` |
+| `.github/workflows` | GitHub Actions: `check.yaml` runs `scripts/check.sh`, `renovate.yaml` runs Renovate |
 | `renovate.json` | Renovate settings |
 
 The folders are called `staging` because I started from the Flux example layout. There is
@@ -166,6 +168,7 @@ Flux applies it as five Kustomizations, in this order:
 | [0012](docs/decisions/0012-unattended-upgrades.md) | Automatic Debian updates on the node, reboots stay manual | `unattended-upgrades` with Debian's default origins and Tailscale at 04:30, no automatic reboot; Raspberry Pi packages and the reboot in the monthly patch session |
 | [0013](docs/decisions/0013-tailscale-resources-infrastructure-configs.md) | Tailscale resources through a default ProxyClass, in a separate configs layer | Operator resources in plain HelmRelease values, proxy resources in a default ProxyClass; new `infrastructure-configs` Kustomization after the controllers |
 | [0014](docs/decisions/0014-weekly-restore-check.md) | A weekly restore check for the backups | Every Sunday the newest snapshot is restored into a scratch volume and checked: age, integrity, data present, key file; own healthchecks.io check |
+| [0015](docs/decisions/0015-renovate-on-github-actions.md) | Run Renovate on GitHub Actions instead of in the cluster | Scheduled workflow with the same version, settings and token; the CronJob, its namespace and Secret removed |
 
 ## Postmortems
 
