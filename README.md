@@ -169,6 +169,7 @@ Flux applies it as five Kustomizations, in this order:
 | [0013](docs/decisions/0013-tailscale-resources-infrastructure-configs.md) | Tailscale resources through a default ProxyClass, in a separate configs layer | Operator resources in plain HelmRelease values, proxy resources in a default ProxyClass; new `infrastructure-configs` Kustomization after the controllers |
 | [0014](docs/decisions/0014-weekly-restore-check.md) | A weekly restore check for the backups | Every Sunday the newest snapshot is restored into a scratch volume and checked: age, integrity, data present, key file; own healthchecks.io check |
 | [0015](docs/decisions/0015-renovate-on-github-actions.md) | Run Renovate on GitHub Actions instead of in the cluster | Scheduled workflow with the same version, settings and token; the CronJob, its namespace and Secret removed |
+| [0016](docs/decisions/0016-no-flux-image-automation.md) | No Flux image automation (rejected) | Image updates stay as Renovate pull requests through the CI gate; no write key for Flux, no extra controllers |
 
 ## Postmortems
 

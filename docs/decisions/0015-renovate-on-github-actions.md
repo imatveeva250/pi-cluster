@@ -33,8 +33,10 @@ The switch was done in two pull requests: first the workflow with only `workflow
 - A run that fails no longer raises `KubeJobFailed` in my alerts. GitHub emails me when a scheduled run fails instead.
 - GitHub turns off scheduled workflows in a public repository after 60 days without activity. Renovate's own pull requests and my merges keep the repository active; if it ever happens, the Actions tab shows it and one click turns it back on.
 - The token renewal ([0011](0011-renovate-fine-grained-token.md)) now updates the Actions secret instead of a SOPS file.
+- Tested on 2026-12-06: the scheduled runs started on their own every six hours, all green.
+- Renovate opens pull requests with my own token, so GitHub shows me as their author and doesn't notify me about them. On 2026-12-06 I found eight Renovate pull requests that had been open for up to 18 days. I now list the open pull requests of all four repositories once a week.
 - Every run starts on a fresh runner without a cache, so it clones all four repositories each time. At about seven minutes every six hours that costs nothing on public repositories.
 - Alternatives considered:
   - **Mend's hosted Renovate app.** Nothing to run, but a third-party app gets access to my repositories, and the settings and version are no longer mine in Git.
   - **Keeping it in the cluster with more room** (a higher memory request, or pinning it to one node). It solves the memory, not the dependency on the cluster or the things to secure and rebuild.
-  - **A GitHub App instead of the token.** Short-lived tokens and no yearly renewal, but an app registration and a private key to keep. The same reasoning as in [0011](0011-renovate-fine-grained-token.md); it is the next step if the setup grows.
+  - **A GitHub App instead of the token.** Short-lived tokens and no yearly renewal, but an app registration and a private key to keep. A bot author would also make GitHub notify me about its pull requests. The same reasoning as in [0011](0011-renovate-fine-grained-token.md); it is the next step if the setup grows.
