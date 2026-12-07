@@ -16,7 +16,7 @@ env:
   # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
   KUSTOMIZE_VERSION: "5.7.1"
   # renovate: datasource=github-releases depName=yannh/kubeconform extractVersion=^v(?<version>.+)$
-  KUBECONFORM_VERSION: "0.7.0"
+  KUBECONFORM_VERSION: "0.8.0"
   # renovate: datasource=github-releases depName=mikefarah/yq extractVersion=^v(?<version>.+)$
   YQ_VERSION: "4.54.3"
 
