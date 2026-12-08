@@ -107,7 +107,7 @@ alert. Before that I also deleted the PVC on purpose once and brought it back
 ([runbook](docs/runbooks/restore-a-pvc.md)). The first try failed, and the runbook now has the
 checks that would have stopped me.
 
-My mistakes in YAML (a missing dash, a wrong file name) used to show up only when Flux failed on the live cluster. Now a small script lints the apps and checks them against the Kubernetes schemas. It also fails when a secret file was never encrypted, or holds a value that isn't encrypted. I run it before pushing, and GitHub Actions runs it on every pull request. `main` only accepts changes through a pull request with a green check, because in GitOps merging is deploying ([0009](docs/decisions/0009-ci-github-actions.md)). For now the manifest checks only cover the apps.
+My mistakes in YAML (a missing dash, a wrong file name) used to show up only when Flux failed on the live cluster. Now a small script lints every path Flux applies, builds it and checks it against the Kubernetes schemas, custom resources included. It also fails when a secret file was never encrypted, or holds a value that isn't encrypted. I run it before pushing, and GitHub Actions runs it on every pull request. `main` only accepts changes through a pull request with a green check, because in GitOps merging is deploying ([0009](docs/decisions/0009-ci-github-actions.md)).
 
 Renovate opens a pull request for every new image or chart version. I read them before
 merging, and for bigger Helm chart upgrades I render the old and the new chart with my own
@@ -162,7 +162,7 @@ Flux applies it as five Kustomizations, in this order:
 | [0006](docs/decisions/0006-flux-alerts-kube-state-metrics.md) | Flux resource alerts through kube-state-metrics | Flux `Ready` conditions as metrics, alert after 15 minutes not Ready |
 | [0007](docs/decisions/0007-tailscale-operator-flux.md) | Manage the Tailscale operator with Flux | Hand-installed release adopted without proxy restarts; OAuth values from SOPS through `valuesFrom` |
 | [0008](docs/decisions/0008-backups-restic-r2.md) | Backups with restic to Cloudflare R2 | Nightly CronJob per app, consistent SQLite copy, encrypted snapshots off-site, healthchecks.io ping; restore tested |
-| [0009](docs/decisions/0009-ci-github-actions.md) | Repository checks with GitHub Actions | yamllint, kustomize build and kubeconform on the apps, secrets encrypted; `main` only through pull requests with a green check |
+| [0009](docs/decisions/0009-ci-github-actions.md) | Repository checks with GitHub Actions | yamllint, kustomize build and kubeconform on every Flux path, secrets encrypted; `main` only through pull requests with a green check |
 | [0010](docs/decisions/0010-node-memory-reservations.md) | Reserve node memory and evict before the node starves | Reserved memory for k3s and the system, a memory eviction threshold, `GOMEMLIMIT` for k3s |
 | [0011](docs/decisions/0011-renovate-fine-grained-token.md) | A fine-grained GitHub token for Renovate | Token limited to four repositories and the permissions Renovate uses, expires yearly; classic token revoked |
 | [0012](docs/decisions/0012-unattended-upgrades.md) | Automatic Debian updates on the node, reboots stay manual | `unattended-upgrades` with Debian's default origins and Tailscale at 04:30, no automatic reboot; Raspberry Pi packages and the reboot in the monthly patch session |
