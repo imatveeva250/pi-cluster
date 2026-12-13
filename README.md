@@ -133,6 +133,7 @@ and record what I did in the table at the end.
 | `docs/decisions` | Architecture decision records |
 | `docs/postmortems` | Incident write-ups |
 | `docs/runbooks` | Step-by-step procedures I have tested |
+| `node` | The node's own settings (k3s config, apt and systemd drop-ins), each at its path under `/`; installed with a runbook, not by Flux |
 | `scripts/check.sh` | The checks CI runs on every push; I run them before pushing too |
 | `.github/workflows` | GitHub Actions: `check.yaml` runs `scripts/check.sh`, `renovate.yaml` runs Renovate |
 | `renovate.json` | Renovate settings |
@@ -170,6 +171,7 @@ Flux applies it as five Kustomizations, in this order:
 | [0014](docs/decisions/0014-weekly-restore-check.md) | A weekly restore check for the backups | Every Sunday the newest snapshot is restored into a scratch volume and checked: age, integrity, data present, key file; own healthchecks.io check |
 | [0015](docs/decisions/0015-renovate-on-github-actions.md) | Run Renovate on GitHub Actions instead of in the cluster | Scheduled workflow with the same version, settings and token; the CronJob, its namespace and Secret removed |
 | [0016](docs/decisions/0016-no-flux-image-automation.md) | No Flux image automation (rejected) | Image updates stay as Renovate pull requests through the CI gate; no write key for Flux, no extra controllers |
+| [0017](docs/decisions/0017-node-config-in-git.md) | The node's own configuration in Git | k3s config and drop-ins under `node/`, installed and checked for drift with a runbook; console autologin removed |
 
 ## Postmortems
 
@@ -186,6 +188,7 @@ Flux applies it as five Kustomizations, in this order:
 | Runbook | When to use it |
 |---|---|
 | [Patch the node](docs/runbooks/patch-the-node.md) | Install OS updates and reboot the node; tested on 2026-11-17 (379 packages, new kernel) |
+| [Set up the node](docs/runbooks/set-up-the-node.md) | Bring a fresh Raspberry Pi OS install to the node's settings, or check the running node against Git; drift check tested on 2026-12-13 |
 | [Restore a PVC](docs/runbooks/restore-a-pvc.md) | A PVC is deleted or its data is broken; tested with Vaultwarden on 2026-11-10 |
 
 ## Security advisories

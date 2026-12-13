@@ -51,7 +51,7 @@ Before restarting k3s I checked that the pods fit under the new limits: 1773Mi i
 - Requests can grow by about 780Mi before new pods stop being scheduled. A new app now has to fit into what is left.
 - The eviction path has not been triggered on purpose. The first real test is the next Renovate run under pressure; `kubectl get events -A | grep -i evict` shows it.
 - Since 2026-12-06 Renovate runs on GitHub Actions, not on the node: see [0015](0015-renovate-on-github-actions.md). The spike is gone, and the threshold stays for whatever pod is furthest above its request.
-- The node configuration (`config.yaml` and the drop-in) is not in Git yet. A rebuilt node would come back without these settings.
+- The node configuration (`config.yaml` and the drop-in) is in Git since 2026-12-13, under `node/` ([0017](0017-node-config-in-git.md)).
 - Alternatives considered:
   - Raising CoreDNS's probe timeouts treats the symptom, and k3s re-applies its CoreDNS manifest on every restart.
   - Lowering Renovate's memory limit below what it needs would get it OOM-killed on every run.

@@ -1,0 +1,4 @@
+// Local settings, ADR 0012. Reboots stay manual (docs/runbooks/patch-the-node.md).
+Unattended-Upgrade::Automatic-Reboot "false";
+// Tailscale updates too, in the same 04:30 run (ADR 0012).
+Unattended-Upgrade::Origins-Pattern { "origin=Tailscale,codename=${distro_codename},label=Tailscale"; };
