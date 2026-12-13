@@ -35,7 +35,7 @@ Install `unattended-upgrades` and let it install Debian updates every day, witho
 - A Tailscale update restarts `tailscaled`, which drops an SSH session over the tailnet for a few seconds. I often work on the node around that time, so node work runs in `tmux`, which keeps going through the drop. The four proxies in the cluster are separate (the operator and its chart manage them) and don't restart.
 - Tailscale updates arrive up to about a day after release. `apt-daily.timer` refreshes the package lists at a random time, and the install only runs at 04:30, so a release that reaches the lists after 04:30 waits for the next night. Proven twice: 1.104.7 to 1.106.3 on 2026-12-04, and 1.106.4 on 2026-12-06, a day after it was published.
 - Changing the timer's schedule made it run once right after `daemon-reload` (the timer is `Persistent=true`, and with the new schedule a run counted as missed). It found nothing to install.
-- The node configuration is still not in Git (see [0010](0010-node-memory-reservations.md)). These two files join the list for the rebuild drill.
+- The apt files and the timer drop-in are in Git since 2026-12-13, under `node/` ([0017](0017-node-config-in-git.md)).
 - Alternatives considered:
   - **Manual patching only.** Every change is watched, but it depends on remembering, which is how the node reached 145 days.
   - **Automatic reboots too.** Fully hands-off, but on a single node that is unwatched downtime. With two nodes, one can be drained and rebooted while the other runs the pods; that is when to revisit this.

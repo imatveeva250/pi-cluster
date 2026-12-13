@@ -1,0 +1,12 @@
+tls-san:
+  - 100.87.75.69
+  - 192.168.178.91
+disable:
+  - traefik
+  - servicelb
+disable-helm-controller: true
+kubelet-arg:
+  - "kube-reserved=memory=800Mi"
+  - "system-reserved=memory=300Mi"
+  - "eviction-hard=memory.available<200Mi,nodefs.available<5%,imagefs.available<5%"
+  - "eviction-minimum-reclaim=imagefs.available=10%,nodefs.available=10%"
