@@ -53,8 +53,8 @@ so that change would have been lost on any restart.
 
 ## Lessons
 
-- A running service is not proof that the current configuration is applied. A failed
-  rollout can leave the previous version serving indefinitely.
+- A failed rollout can leave the previous version serving indefinitely, so a running
+  service doesn't show that the current configuration is applied.
 - A healthy Flux Kustomization does not mean healthy workloads; check the HelmRelease and
   the Deployment itself.
 - Chart defaults are invisible in the repository. Keys that must match a Secret are set
