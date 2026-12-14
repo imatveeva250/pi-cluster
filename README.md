@@ -63,17 +63,13 @@ Tailscale operator.
   fixed numbers.
 - audiobookshelf, an audiobook server. Public through a tunnel, and also on the tailnet.
 - Vaultwarden, my password manager. Tailnet only.
-- Forgejo, a Git server. Tailnet only. It has no repositories: CI runs on GitHub Actions
-  instead ([0009](docs/decisions/0009-ci-github-actions.md)), because a runner needs memory
-  this node doesn't have. I keep it as a stateful app to practise upgrades on; it gets a
-  backup as soon as it holds something ([0008](docs/decisions/0008-backups-restic-r2.md)).
+- Forgejo, a Git server. Tailnet only. It has no repositories, I keep it as a stateful app
+  to practise upgrades on ([0001](docs/decisions/0001-forgejo-setup.md)).
 - Grafana, for dashboards. Tailnet only.
 
-The platform underneath: k3s with Traefik, ServiceLB and its built-in Helm controller turned
-off ([0004](docs/decisions/0004-disable-traefik-servicelb.md)), Flux, SOPS with age for
-secrets, the Tailscale operator for private access
-([0007](docs/decisions/0007-tailscale-operator-flux.md)), cloudflared for public access,
-kube-prometheus-stack for monitoring, and Renovate for dependency updates.
+Underneath: k3s with Traefik, ServiceLB and its built-in Helm controller turned off, Flux,
+SOPS with age for secrets, the Tailscale operator for private access, cloudflared for public
+access, kube-prometheus-stack for monitoring, and Renovate for dependency updates.
 
 There's also the PublicEndpoint operator, which checks from inside the cluster that my
 public URLs work from the outside. I wrote it mostly to learn how operators work (custom
@@ -89,114 +85,92 @@ Every app has probes and memory limits, and so does the monitoring stack. I set 
 least a week of Prometheus data, not guesses. There are no CPU limits on purpose - the CPU is mostly idle, and limits would only throttle apps during short bursts. Memory is what runs out on this node, so that's where the limits are present in every app.
 
 Alerts go to a Telegram bot. They repeat while a problem lasts, and I get a message when it's
-resolved ([0005](docs/decisions/0005-alerting-telegram.md)). Most of the rules come with
-kube-prometheus-stack; I added my own only for the gaps, like swap, my public endpoints and
-Flux objects that stop being Ready ([0006](docs/decisions/0006-flux-alerts-kube-state-metrics.md)).
-If the whole cluster goes quiet, healthchecks.io notices and tells me
-from outside.
-
-If GitHub is down, the cluster keeps running the last revision Flux fetched; only changes
-wait until it's back ([2026-11-04](docs/postmortems/2026-11-04-github-outage.md)).
+resolved. Most of the rules come with kube-prometheus-stack; I added my own only for the gaps,
+like swap, my public endpoints and Flux objects that stop being Ready. If the whole cluster
+goes quiet, healthchecks.io notices and tells me from outside.
 
 Vaultwarden is backed up every night to Cloudflare R2 with restic, encrypted before it leaves
-the Pi ([0008](docs/decisions/0008-backups-restic-r2.md)). A backup I never restored is only a hope, so
-every Sunday a job restores the newest snapshot into a scratch volume and checks that the
-database is intact and not empty, without touching the app
-([0014](docs/decisions/0014-weekly-restore-check.md)). If that fails, or doesn't run, I get an
-alert. Before that I also deleted the PVC on purpose once and brought it back
+the Pi. I didn't want to trust a backup I had never restored, so every Sunday a job restores
+the newest snapshot into a scratch volume and checks that the database is intact and not
+empty, without touching the app. If that fails, or doesn't run, I get an alert. Before that I
+also deleted the PVC on purpose once and brought it back
 ([runbook](docs/runbooks/restore-a-pvc.md)). The first try failed, and the runbook now has the
 checks that would have stopped me.
 
-My mistakes in YAML (a missing dash, a wrong file name) used to show up only when Flux failed on the live cluster. Now a small script lints every path Flux applies, builds it and checks it against the Kubernetes schemas, custom resources included. It also fails when a secret file was never encrypted, or holds a value that isn't encrypted. I run it before pushing, and GitHub Actions runs it on every pull request. `main` only accepts changes through a pull request with a green check, because in GitOps merging is deploying ([0009](docs/decisions/0009-ci-github-actions.md)).
+My mistakes in YAML (a missing dash, a wrong file name) used to show up only when Flux failed on the live cluster. Now a small script lints every path Flux applies, builds it and checks it against the Kubernetes schemas, custom resources included. It also fails when a secret file was never encrypted, or holds a value that isn't encrypted. I run it before pushing, and GitHub Actions runs it on every pull request. `main` only accepts changes through a pull request with a green check, because whatever gets merged, Flux applies.
 
 Renovate opens a pull request for every new image or chart version. I read them before
 merging, and for bigger Helm chart upgrades I render the old and the new chart with my own
-values and compare the output first. Renovate itself runs on GitHub Actions every six hours,
-not on the Pi: it changes the cluster, so it shouldn't depend on it
-([0015](docs/decisions/0015-renovate-on-github-actions.md)).
+values and compare the output first. Renovate itself runs on GitHub Actions, not on the Pi,
+so it keeps working when the cluster has a problem and doesn't use the node's memory.
+
+The node's own settings (k3s config, nightly Debian updates) are in this repo too, under
+`node/`, and a runbook installs them and checks the node against Git.
 
 When something goes wrong, I write a postmortem. When I make a decision that matters, I
-write it down as an ADR. When a security advisory comes out, I check whether it affects me
-and record what I did in the table at the end.
+write it down as an ADR.
 
 ## Repository layout
 
 | Path | What's in it |
 |---|---|
-| `clusters/staging` | Where Flux starts: the Kustomizations below, and Flux itself (`flux-system`) |
+| `clusters/staging` | Where Flux starts: the Kustomizations below, and Flux itself |
 | `infrastructure/controllers` | The PublicEndpoint operator and the Tailscale operator |
-| `infrastructure/configs` | Objects that use the controllers' CRDs: the default Tailscale ProxyClass |
+| `infrastructure/configs` | Objects that use the controllers' CRDs |
 | `monitoring/controllers` | The kube-prometheus-stack HelmRelease and its secrets |
 | `monitoring/configs` | My own alert rules |
 | `apps/base` | The base manifests for each app |
-| `apps/staging` | Per app: ingress, tunnel, public endpoint check, backup and restore check CronJobs, secrets |
-| `docs/decisions` | Architecture decision records |
-| `docs/postmortems` | Incident write-ups |
-| `docs/runbooks` | Step-by-step procedures I have tested |
-| `node` | The node's own settings (k3s config, apt and systemd drop-ins), each at its path under `/`; installed with a runbook, not by Flux |
-| `scripts/check.sh` | The checks CI runs on every push; I run them before pushing too |
-| `.github/workflows` | GitHub Actions: `check.yaml` runs `scripts/check.sh`, `renovate.yaml` runs Renovate |
-| `renovate.json` | Renovate settings |
+| `apps/staging` | Per app: ingress, tunnel, public endpoint check, backup jobs, secrets |
+| `node` | The node's own settings, each file at its path under `/`; not applied by Flux |
+| `scripts/check.sh` | The checks CI runs; I run them before pushing too |
+| `docs` | Decisions, postmortems and runbooks |
 
 The folders are called `staging` because I started from the Flux example layout. There is
 only one cluster, and this is it.
 
-Flux applies it as five Kustomizations, in this order:
+Flux applies it as five Kustomizations:
 
 | Kustomization | Path | Depends on |
 |---|---|---|
-| `infrastructure-controllers` | `infrastructure/controllers/staging` | (waits until its objects are ready) |
+| `infrastructure-controllers` | `infrastructure/controllers/staging` | |
 | `infrastructure-configs` | `infrastructure/configs/staging` | `infrastructure-controllers` |
 | `apps` | `apps/staging` | `infrastructure-controllers` |
-| `monitoring-controllers` | `monitoring/controllers/staging` | (waits until its HelmRelease is ready) |
+| `monitoring-controllers` | `monitoring/controllers/staging` | |
 | `monitoring-configs` | `monitoring/configs/staging` | `monitoring-controllers` |
 
 ## Decisions
 
-| # | Decision | Summary |
-|---|---|---|
-| [0001](docs/decisions/0001-forgejo-setup.md) | Forgejo setup | 15 LTS, Tailscale only, rootless image, SQLite |
-| [0002](docs/decisions/0002-cluster-status.md) | Cluster status page | Own app, fixed Prometheus queries, arm64 image via GitHub Actions, public through its own tunnel |
-| [0003](docs/decisions/0003-publicendpoint-operator.md) | PublicEndpoint operator | Own CRD and kopf operator, scoped RBAC, endpoints declared per app |
-| [0004](docs/decisions/0004-disable-traefik-servicelb.md) | Disable Traefik, ServiceLB and the k3s Helm controller | No ingress controller on the node; all k3s settings in `config.yaml` |
-| [0005](docs/decisions/0005-alerting-telegram.md) | Alert delivery through Telegram | Telegram bot, token via SOPS file; Watchdog to healthchecks.io as a dead man's switch |
-| [0006](docs/decisions/0006-flux-alerts-kube-state-metrics.md) | Flux resource alerts through kube-state-metrics | Flux `Ready` conditions as metrics, alert after 15 minutes not Ready |
-| [0007](docs/decisions/0007-tailscale-operator-flux.md) | Manage the Tailscale operator with Flux | Hand-installed release adopted without proxy restarts; OAuth values from SOPS through `valuesFrom` |
-| [0008](docs/decisions/0008-backups-restic-r2.md) | Backups with restic to Cloudflare R2 | Nightly CronJob per app, consistent SQLite copy, encrypted snapshots off-site, healthchecks.io ping; restore tested |
-| [0009](docs/decisions/0009-ci-github-actions.md) | Repository checks with GitHub Actions | yamllint, kustomize build and kubeconform on every Flux path, secrets encrypted; `main` only through pull requests with a green check |
-| [0010](docs/decisions/0010-node-memory-reservations.md) | Reserve node memory and evict before the node starves | Reserved memory for k3s and the system, a memory eviction threshold, `GOMEMLIMIT` for k3s |
-| [0011](docs/decisions/0011-renovate-fine-grained-token.md) | A fine-grained GitHub token for Renovate | Token limited to four repositories and the permissions Renovate uses, expires yearly; classic token revoked |
-| [0012](docs/decisions/0012-unattended-upgrades.md) | Automatic Debian updates on the node, reboots stay manual | `unattended-upgrades` with Debian's default origins and Tailscale at 04:30, no automatic reboot; Raspberry Pi packages and the reboot in the monthly patch session |
-| [0013](docs/decisions/0013-tailscale-resources-infrastructure-configs.md) | Tailscale resources through a default ProxyClass, in a separate configs layer | Operator resources in plain HelmRelease values, proxy resources in a default ProxyClass; new `infrastructure-configs` Kustomization after the controllers |
-| [0014](docs/decisions/0014-weekly-restore-check.md) | A weekly restore check for the backups | Every Sunday the newest snapshot is restored into a scratch volume and checked: age, integrity, data present, key file; own healthchecks.io check |
-| [0015](docs/decisions/0015-renovate-on-github-actions.md) | Run Renovate on GitHub Actions instead of in the cluster | Scheduled workflow with the same version, settings and token; the CronJob, its namespace and Secret removed |
-| [0016](docs/decisions/0016-no-flux-image-automation.md) | No Flux image automation (rejected) | Image updates stay as Renovate pull requests through the CI gate; no write key for Flux, no extra controllers |
-| [0017](docs/decisions/0017-node-config-in-git.md) | The node's own configuration in Git | k3s config and drop-ins under `node/`, installed and checked for drift with a runbook; console autologin removed |
+- [0001](docs/decisions/0001-forgejo-setup.md) Forgejo setup
+- [0002](docs/decisions/0002-cluster-status.md) Cluster status page
+- [0003](docs/decisions/0003-publicendpoint-operator.md) PublicEndpoint operator
+- [0004](docs/decisions/0004-disable-traefik-servicelb.md) Disable Traefik, ServiceLB and the k3s Helm controller
+- [0005](docs/decisions/0005-alerting-telegram.md) Alert delivery through Telegram
+- [0006](docs/decisions/0006-flux-alerts-kube-state-metrics.md) Flux resource alerts through kube-state-metrics
+- [0007](docs/decisions/0007-tailscale-operator-flux.md) Manage the Tailscale operator with Flux
+- [0008](docs/decisions/0008-backups-restic-r2.md) Backups with restic to Cloudflare R2
+- [0009](docs/decisions/0009-ci-github-actions.md) Repository checks with GitHub Actions
+- [0010](docs/decisions/0010-node-memory-reservations.md) Reserve node memory and evict before the node starves
+- [0011](docs/decisions/0011-renovate-fine-grained-token.md) A fine-grained GitHub token for Renovate
+- [0012](docs/decisions/0012-unattended-upgrades.md) Automatic Debian updates on the node, reboots stay manual
+- [0013](docs/decisions/0013-tailscale-resources-infrastructure-configs.md) Tailscale resources through a default ProxyClass, in a separate configs layer
+- [0014](docs/decisions/0014-weekly-restore-check.md) A weekly restore check for the backups
+- [0015](docs/decisions/0015-renovate-on-github-actions.md) Run Renovate on GitHub Actions instead of in the cluster
+- [0016](docs/decisions/0016-no-flux-image-automation.md) No Flux image automation (rejected)
+- [0017](docs/decisions/0017-node-config-in-git.md) The node's own configuration in Git
 
 ## Postmortems
 
-| Date | Incident |
-|---|---|
-| [2026-10-22](docs/postmortems/2026-10-22-renovate-images.md) | Node disk filled by unpinned Renovate images |
-| [2026-10-22](docs/postmortems/2026-10-22-grafana-stuck-rollout.md) | Grafana rollout stuck for 71 days on a missing Secret key |
-| [2026-10-28](docs/postmortems/2026-10-28-security-advisories.md) | Two security advisories in one week: eMudhra CA keys and Tailworm |
-| [2026-11-04](docs/postmortems/2026-11-04-github-outage.md) | Flux could not fetch from GitHub during a GitHub outage |
-| [2026-11-11](docs/postmortems/2026-11-11-coredns-memory-pressure.md) | CoreDNS restarted and the node went NotReady under memory pressure |
+- [2026-10-22](docs/postmortems/2026-10-22-renovate-images.md) Node disk filled by unpinned Renovate images
+- [2026-10-22](docs/postmortems/2026-10-22-grafana-stuck-rollout.md) Grafana rollout stuck for 71 days on a missing Secret key
+- [2026-10-28](docs/postmortems/2026-10-28-security-advisories.md) Two security advisories in one week: eMudhra CA keys and Tailworm
+- [2026-11-04](docs/postmortems/2026-11-04-github-outage.md) Flux could not fetch from GitHub during a GitHub outage
+- [2026-11-11](docs/postmortems/2026-11-11-coredns-memory-pressure.md) CoreDNS restarted and the node went NotReady under memory pressure
 
 ## Runbooks
 
-| Runbook | When to use it |
-|---|---|
-| [Patch the node](docs/runbooks/patch-the-node.md) | Install OS updates and reboot the node; tested on 2026-11-17 (379 packages, new kernel) |
-| [Set up the node](docs/runbooks/set-up-the-node.md) | Bring a fresh Raspberry Pi OS install to the node's settings, or check the running node against Git; drift check tested on 2026-12-13 |
-| [Restore a PVC](docs/runbooks/restore-a-pvc.md) | A PVC is deleted or its data is broken; tested with Vaultwarden on 2026-11-10 |
-
-## Security advisories
-
-| Advisory | Published | Affected here | Response | Status |
-|---|---|---|---|---|
-| eMudhra intermediate CA key compromise | 2026-10-20 | cloudflared (both tunnels); the node's CA store; images with their own CA store (cluster-status, publicendpoint-operator); Flux | cloudflared upgraded to 2026.10.2, then 2026.10.5; node `ca-certificates` updated; cluster-status and publicendpoint-operator rebuilt on a current Python base image; Flux upgraded to 2.10.0 (Go 1.27.3) | Mitigated |
-| Tailworm (Tailscale SSH and serve flaws; bulletins TS-2026-014 to TS-2026-017) | 2026-10-25 | Tailscale on the node and the operator proxies | Verified that Tailscale SSH is off on every node and proxy and that no serve forward points at a Unix socket; removed the default Tailscale SSH policy rule. Node on 1.104.4 since 2026-10-28; operator and proxies upgraded to 1.104.4 on 2026-11-11 | Fixed |
+- [Patch the node](docs/runbooks/patch-the-node.md): install OS updates and reboot the node
+- [Set up the node](docs/runbooks/set-up-the-node.md): bring a fresh install to the node's settings, or check the running node against Git
+- [Restore a PVC](docs/runbooks/restore-a-pvc.md): a PVC is deleted or its data is broken
 
 ## License
 
