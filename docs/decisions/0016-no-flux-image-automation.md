@@ -21,7 +21,7 @@ I don't use Flux image automation. Image updates stay with Renovate's pull reque
 
 ## Consequences
 
-- Updates to running images arrive as pull requests, and I merge them. Nothing changes in the cluster without a merge.
+- Updates to running images arrive as pull requests. Patches merge by themselves once the check is green, except for the apps with data; everything else I merge ([0018](0018-renovate-automerge.md)). Nothing changes in the cluster without a merge.
 - My own images keep their release flow: a local test, a version tag, then a pull request that bumps the tag.
 
 ## Alternatives considered

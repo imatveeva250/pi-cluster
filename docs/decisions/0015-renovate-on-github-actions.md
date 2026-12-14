@@ -6,7 +6,7 @@ Accepted (2026-12-06)
 
 ## Context
 
-Renovate ran as a CronJob in the `renovate` namespace, every six hours. It opens pull requests that Flux deploys once I merge them, so it is the tool that changes the cluster. Running it inside that same cluster had three costs:
+Renovate ran as a CronJob in the `renovate` namespace, every six hours. It opens pull requests that Flux deploys once they are merged, so it is the tool that changes the cluster. Running it inside that same cluster had three costs:
 
 - **It depended on the cluster it updates.** When the cluster has a problem, Renovate has it too, at the moment when updates matter most.
 - **Memory.** One run takes about 600 MiB on a node with 4 GB. That spike was behind the first real alert on 28 October (three manual runs in 25 minutes) and the CoreDNS restart on 11 November ([postmortem](../postmortems/2026-11-11-coredns-memory-pressure.md)). I worked around it with a low memory request, so Renovate is the first pod evicted ([0010](0010-node-memory-reservations.md)), and a rule never to start a run by hand right after rollouts.
