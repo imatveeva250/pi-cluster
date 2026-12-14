@@ -43,23 +43,23 @@ The Renovate run itself finished all four repositories.
 
 ## Why
 
-- **The node ran out of memory.** On 4 GB, the base load is already high: k3s about
+- The node ran out of memory. On 4 GB, the base load is already high: k3s about
   990Mi, Prometheus about 600Mi, Grafana's two sidecars about 200Mi, all pods together
   about 1.8Gi. The rollouts had just started new pods, and the Renovate run added about
   600Mi on top. The node started reading memory pages back from disk, and everything
   slowed down at once: CoreDNS, the API server and the kubelet itself.
-- **Nothing was allowed to evict a pod for memory.** k3s sets its own kubelet eviction
+- Nothing was allowed to evict a pod for memory. k3s sets its own kubelet eviction
   thresholds, and they only cover disk. Allocatable was equal to all RAM, with nothing
   reserved for k3s or the operating system. So the kubelet could not stop Renovate; it
   could only wait until the node starved.
-- **CoreDNS was the first victim.** Its probes allow 1 second. A slow answer from a healthy
+- CoreDNS was the first victim. Its probes allow 1 second. A slow answer from a healthy
   process counts as a failure, so the kubelet killed it, and every pod lost DNS for about a
   minute.
-- **The operator depended on DNS to talk to Kubernetes.** kopf's built-in login uses
+- The operator depended on DNS to talk to Kubernetes. kopf's built-in login uses
   `https://kubernetes.default.svc`, not the API server's ClusterIP. Its retries lasted about
   70 seconds; after that the error escalated and the timers stopped. kopf's health endpoint
   only reports that the process is alive, so the kubelet never restarted it.
-- **Why "down" was false.** The failed check set the `publicendpoint_up` gauge to 0 in the
+- Why "down" was false. The failed check set the `publicendpoint_up` gauge to 0 in the
   operator's memory, and nothing updated it again. `PublicEndpointDown` fired on a stale
   value. `PublicEndpointCheckStale` was the alert that described the real problem: the
   checker had stopped.
@@ -70,13 +70,13 @@ manual Renovate runs in a row).
 
 ## What changed
 
-- **The node reserves memory and evicts before it starves**
+- The node reserves memory and evicts before it starves
   ([0010](../decisions/0010-node-memory-reservations.md)): 800Mi reserved for k3s, 300Mi
   for the system, eviction below 200Mi available, `GOMEMLIMIT=700MiB` for k3s, and the
-  unused desktop turned off. Allocatable went from 4049Mi (all of the RAM) to 2749Mi. Under the same
-  pressure, the kubelet now evicts the pod furthest above its memory request, which is
-  Renovate, instead of letting the node go NotReady.
-- **The operator reaches the API server by IP and retries longer** (publicendpoint-operator
+  unused desktop turned off. Allocatable went from 4049Mi (all of the RAM) to 2749Mi.
+  Under the same pressure, the kubelet now evicts the pod furthest above its memory
+  request instead of letting the node go NotReady.
+- The operator reaches the API server by IP and retries longer (publicendpoint-operator
   0.2.2): a login handler replaces `kubernetes.default.svc` with the address in
   `KUBERNETES_SERVICE_HOST` and `KUBERNETES_SERVICE_PORT`, and API calls are retried for
   about nine minutes instead of about one.
@@ -89,12 +89,11 @@ every restart, and the probes were a symptom, not the cause.
 - A manual Renovate run right after several rollouts was the trigger. The memory was
   already short; the run only had to add 600Mi. One heavy thing at a time, and not right
   after rollouts.
-- Defaults are not safe settings. k3s's eviction covers disk only, and I had assumed the
-  kubelet would protect the node. `kubectl get --raw /api/v1/nodes/<node>/proxy/configz`
+- k3s's default eviction covers disk only, and I had assumed the kubelet would protect
+  the node. `kubectl get --raw /api/v1/nodes/<node>/proxy/configz`
   shows what the kubelet actually uses.
-- A monitor needs an alert about itself. `PublicEndpointCheckStale` existed because a
-  checker that stops looks the same as one that sees everything fine, or, as here,
-  everything broken.
+- `PublicEndpointCheckStale` was worth having. A checker that stops looks the same as one
+  that sees everything fine, or, as here, everything broken.
 - The only alert about the NotReady node was a side effect: `ContainerRestarted` on
   CoreDNS. The default node and memory alerts wait 15 minutes, longer than this lasted.
 - Save the evidence before restarting. The operator's log was lost the moment the pod was

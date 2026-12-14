@@ -43,10 +43,10 @@ The investigation, in order:
 
 ## Lessons
 
-- `latest` on a frequently scheduled workload is a disk leak, not only a reproducibility
-  problem.
+- A `latest` tag on a job that runs every hour fills the disk: every new release leaves
+  the previous image behind.
 - Disk usage was visible on the status page but nothing alerted on it. The growth was
   noticed by looking, not by a signal. Since 2026-10-27, an alert fires when the root disk
   passes 75%.
-- Measuring before acting mattered: the first suspect, Prometheus, accounted for under 4%
-  of the used space.
+- The first suspect, Prometheus, accounted for under 4% of the used space. Measuring
+  first kept me from deleting the wrong thing.
