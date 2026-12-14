@@ -3,6 +3,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: audiobookshelf-data-pvc
   namespace: audiobookshelf
+  annotations:
+    # Flux never deletes this, even if it drops out of the build. Deleting the data is done by hand.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
     - ReadWriteOnce
