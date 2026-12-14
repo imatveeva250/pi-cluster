@@ -27,7 +27,7 @@ The token is stored as an Actions secret of this repository ([0015](0015-renovat
 - A leaked token gives access to four repositories, with only the permissions Renovate uses, for at most a year.
 - The token has to be renewed every year. A calendar reminder is set for a week before it expires. If I miss it, Renovate stops opening pull requests; nothing in the cluster breaks.
 - A new repository for Renovate has to be added to the token too. Otherwise Renovate can't see it.
-- Fine-grained tokens can't use GitHub's Checks API. That only matters if Renovate merges pull requests by itself. I merge by hand through the protected `main` ([0009](0009-ci-github-actions.md)).
+- Fine-grained tokens can't use GitHub's Checks API, so Renovate can't read the check results itself. The updates it merges by itself go through GitHub's auto-merge, which waits for the required check ([0018](0018-renovate-automerge.md)).
 
 ## Alternatives considered
 

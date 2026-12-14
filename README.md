@@ -40,7 +40,7 @@ flowchart LR
     flux --> cfd
     flux --> prom
     renovate -->|opens| renovate_prs
-    renovate_prs -->|reviewed and merged| repo
+    renovate_prs -->|merged after a green check| repo
 
     internet((Internet)) --> cf[Cloudflare edge] --> cfd --> apps
     tailnet((Own devices on the tailnet)) --> ts --> apps
@@ -157,6 +157,7 @@ Flux applies it as five Kustomizations:
 - [0015](docs/decisions/0015-renovate-on-github-actions.md) Run Renovate on GitHub Actions instead of in the cluster
 - [0016](docs/decisions/0016-no-flux-image-automation.md) No Flux image automation (rejected)
 - [0017](docs/decisions/0017-node-config-in-git.md) The node's own configuration in Git
+- [0018](docs/decisions/0018-renovate-automerge.md) Renovate merges small updates by itself
 
 ## Postmortems
 
