@@ -33,8 +33,6 @@
 - 2026-11-11: the operator and its proxies upgraded to 1.104.4, this time as a normal Flux
   upgrade. Tailworm fixed everywhere.
 
-The status of both is in the README's "Security advisories" table.
-
 ## Why
 
 - The Tailscale operator was outside Git. Renovate scans this repository, so no pull
@@ -58,7 +56,6 @@ The status of both is in the README's "Security advisories" table.
   the rest goes through a monthly patch session
   ([0012](../decisions/0012-unattended-upgrades.md),
   [runbook](../runbooks/patch-the-node.md)).
-- New advisories go into the README table, with what is affected here and what I did.
 
 ## Lessons
 
