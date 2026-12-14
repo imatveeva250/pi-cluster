@@ -12,6 +12,25 @@
       "allowedVersions": "/^15\\./"
     },
     {
+      "description": "Patches of images and CI tools merge by themselves once the required check is green",
+      "matchManagers": ["kubernetes", "github-actions", "custom.regex"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "automergeStrategy": "squash"
+    },
+    {
+      "description": "CI tools only run in CI, so their minor updates merge by themselves too",
+      "matchManagers": ["github-actions", "custom.regex"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true,
+      "automergeStrategy": "squash"
+    },
+    {
+      "description": "Stateful apps stay on manual review",
+      "matchFileNames": ["apps/base/audiobookshelf/**", "apps/base/forgejo/**", "apps/base/vaultwarden/**"],
+      "automerge": false
+    },
+    {
       "description": "Flux comes as one release from the flux manager, not image by image",
       "matchManagers": ["kubernetes"],
       "matchFileNames": ["clusters/staging/flux-system/gotk-components.yaml"],
