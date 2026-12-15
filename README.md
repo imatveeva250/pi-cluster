@@ -161,6 +161,7 @@ Flux applies it as five Kustomizations:
 - [0018](docs/decisions/0018-renovate-automerge.md) Renovate merges small updates by itself
 - [0019](docs/decisions/0019-pod-security.md) Pod Security Standards on every app namespace
 - [0020](docs/decisions/0020-network-policies.md) Deny incoming traffic to the apps, except from their known callers
+- [0021](docs/decisions/0021-chart-upgrades-in-steps.md) Upgrade kube-prometheus-stack in steps, with a render diff first
 
 ## Postmortems
 
