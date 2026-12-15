@@ -30,6 +30,7 @@ Only the `enforce` label, without a version label, so each level means its curre
 - A pod that breaks its namespace's level is never created. The Deployment's ReplicaSet shows a `FailedCreate` event, and there is no pod to look at, so `kubectl describe rs` or `kubectl get events` is where to look.
 - With no version label, a Kubernetes upgrade can make `restricted` stricter. Before upgrading k3s I run the dry run again.
 - `monitoring` has no guard, so a new pod there gets no check.
+- Who may reach a pod is a separate decision: [0020](0020-network-policies.md).
 
 ## Alternatives considered
 
