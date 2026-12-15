@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: "89.2.4"
+      version: "96.2.1"
       sourceRef:
         kind: HelmRepository
         name: kube-prometheus-stack
@@ -59,9 +59,9 @@ spec:
           cpu: 20m
           memory: 144Mi
         limits:
-          # Grafana 13 peaked at 291Mi right after the upgrade (12 peaked at 211Mi in 7 days).
-          # Re-measure the 7-day peak after 22 Dec.
-          memory: 400Mi
+          # Grafana 13 runs at about 300 to 325Mi and peaked at 375Mi at startup (12 peaked at
+          # 211Mi in 7 days). Re-measure the 7-day peak after 22 Dec.
+          memory: 512Mi
       sidecar:
         resources:
           requests:
