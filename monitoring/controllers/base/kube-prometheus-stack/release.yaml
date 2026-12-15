@@ -16,6 +16,10 @@ spec:
       interval: 12h
   install:
     crds: Create
+    # A failed first install (slow image pulls on a fresh node) is uninstalled and retried
+    # instead of staying failed until a manual reconcile.
+    remediation:
+      retries: 3
   upgrade:
     crds: CreateReplace
   driftDetection:
