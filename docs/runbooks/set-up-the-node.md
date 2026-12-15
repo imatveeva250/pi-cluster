@@ -68,6 +68,7 @@ sudo systemctl set-default multi-user.target
 sudo systemctl mask --now rpcbind.service rpcbind.socket
 sudo rm -rf /etc/systemd/system/getty@tty1.service.d
 sudo systemctl daemon-reload
+sudo rm /etc/sudoers.d/90-cloud-init-users
 ```
 
 - `multi-user.target`: boot without a desktop, even if one gets installed.
@@ -75,6 +76,10 @@ sudo systemctl daemon-reload
   here uses it.
 - The `getty@tty1` drop-in is console autologin: whoever plugs in a keyboard and a screen gets
   a shell. Raspberry Pi OS can set it up; the node must not have it.
+- `90-cloud-init-users` lets my user run `sudo` without a password, so anyone with my login
+  gets root at once. Without it, the `sudo` group rule in `/etc/sudoers` still applies, with a
+  password. It goes last, so the commands above don't ask for the password yet. Raspberry Pi
+  Imager sets the password; `sudo passwd -S $USER` must show `P` before this step.
 
 Check:
 
@@ -82,9 +87,11 @@ Check:
 systemctl get-default
 systemctl is-enabled rpcbind.service rpcbind.socket
 systemctl cat getty@tty1 | grep -c autologin
+sudo -k; sudo grep -rl NOPASSWD /etc/sudoers /etc/sudoers.d/
 ```
 
-`multi-user.target`, `masked` twice, and `0`.
+`multi-user.target`, `masked` twice, and `0`. Then `sudo` asks for the password, and the
+`grep` prints nothing.
 
 ### 5. Install k3s (Pi, fresh install only)
 
