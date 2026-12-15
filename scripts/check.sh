@@ -21,9 +21,25 @@ yamllint --strict apps/ clusters/ infrastructure/ monitoring/
 
 echo "== kustomize build + kubeconform"
 # Every path a Flux Kustomization points to, read from clusters/staging, plus Flux itself.
-for path in $(yq -N 'select(.kind == "Kustomization") | .spec.path' clusters/staging/*.yaml) ./clusters/staging/flux-system; do
+# Read into a variable first: inside "for ... in $(...)" a failing yq would go unnoticed.
+paths=$(yq -N 'select(.kind == "Kustomization") | .spec.path' clusters/staging/*.yaml)
+# Counted with grep, so a yq that prints too little can't pass.
+expected=$(grep -h '^kind: Kustomization$' clusters/staging/*.yaml | wc -l)
+if [ "$(echo "$paths" | grep -c .)" -ne "$expected" ]; then
+  echo "found $expected Flux Kustomizations but read these paths:"
+  echo "$paths"
+  exit 1
+fi
+for path in $paths ./clusters/staging/flux-system; do
   echo "-- $path"
-  kustomize build "$path" | validate
+  out=$(kustomize build "$path")
+  echo "$out" | validate
+  # kubeconform skips Secrets, and the checks below only see files named *.sops.yaml.
+  plain=$(echo "$out" | yq 'select(.kind == "Secret" and .sops == null) | .metadata.namespace + "/" + .metadata.name')
+  if [ -n "$plain" ]; then
+    echo "Secret without sops encryption: $plain"
+    exit 1
+  fi
 done
 # The Flux Kustomization objects themselves are in no build.
 echo "-- ./clusters/staging"
