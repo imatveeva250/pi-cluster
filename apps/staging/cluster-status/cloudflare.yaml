@@ -12,6 +12,11 @@ spec:
       labels:
         app: cloudflared
     spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+
       containers:
         - name: cloudflared
           image: cloudflare/cloudflared:2026.12.0
