@@ -159,6 +159,7 @@ Flux applies it as five Kustomizations:
 - [0017](docs/decisions/0017-node-config-in-git.md) The node's own configuration in Git
 - [0018](docs/decisions/0018-renovate-automerge.md) Renovate merges small updates by itself
 - [0019](docs/decisions/0019-pod-security.md) Pod Security Standards on every app namespace
+- [0020](docs/decisions/0020-network-policies.md) Deny incoming traffic to the apps, except from their known callers
 
 ## Postmortems
 
