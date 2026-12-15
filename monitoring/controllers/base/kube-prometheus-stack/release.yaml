@@ -59,7 +59,9 @@ spec:
           cpu: 20m
           memory: 144Mi
         limits:
-          memory: 320Mi
+          # Grafana 13 peaked at 291Mi right after the upgrade (12 peaked at 211Mi in 7 days).
+          # Re-measure the 7-day peak after 22 Dec.
+          memory: 400Mi
       sidecar:
         resources:
           requests:
