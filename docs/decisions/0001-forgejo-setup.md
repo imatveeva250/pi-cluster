@@ -22,7 +22,7 @@ I wanted a self-hosted Git server on the cluster. The cluster is a single Raspbe
 - One planned major upgrade per year, done by hand, after a dump.
 - SQLite rules out more than one replica.
 - On the node, UID 1000 is the login user, who can read Forgejo's data without sudo. Acceptable on a single-user node.
-- Forgejo has no repositories. CI runs on GitHub Actions ([0009](0009-ci-github-actions.md)), because a runner needs memory the node doesn't have. I keep Forgejo as a stateful app to practise upgrades on.
+- Forgejo holds one repository: a mirror of `pi-cluster`, pulled from GitHub (since 2026-12-15). CI runs on GitHub Actions ([0009](0009-ci-github-actions.md)), because a runner needs memory the node doesn't have. I keep Forgejo as a stateful app to practise upgrades on.
 
 ## Alternatives considered
 
