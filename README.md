@@ -63,8 +63,9 @@ Tailscale operator.
   fixed numbers.
 - audiobookshelf, an audiobook server. Public through a tunnel, and also on the tailnet.
 - Vaultwarden, my password manager. Tailnet only.
-- Forgejo, a Git server. Tailnet only. It has no repositories, I keep it as a stateful app
-  to practise upgrades on ([0001](docs/decisions/0001-forgejo-setup.md)).
+- Forgejo, a Git server. Tailnet only. It holds a mirror of this repository, pulled from
+  GitHub every 8 hours, and I keep it as a stateful app to practise upgrades on
+  ([0001](docs/decisions/0001-forgejo-setup.md)).
 - Grafana, for dashboards. Tailnet only.
 
 Underneath: k3s with Traefik, ServiceLB and its built-in Helm controller turned off, Flux,
