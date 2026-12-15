@@ -17,6 +17,8 @@ spec:
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
 
       initContainers:
         - name: fix-permissions
@@ -66,8 +68,13 @@ spec:
             limits:
               memory: 512Mi
 
+          # Not at pod level: the root init container would inherit it and refuse to start.
           securityContext:
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
 
           volumeMounts:
             - name: forgejo-data
