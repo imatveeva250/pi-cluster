@@ -47,6 +47,10 @@ spec:
           - hosts:
               - grafana
       grafana.ini:
+        # Grafana 13 updates its bundled plugins at startup by deleting their folders. On the
+        # read-only root file system that fails and leaves them unloaded, Prometheus included.
+        plugins:
+          preinstall_disabled: true
         server:
           domain: grafana.tail184043.ts.net
           root_url: "https://grafana.tail184043.ts.net"
