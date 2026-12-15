@@ -6,3 +6,4 @@ resources:
   - forgejo-data-pvc.yaml
   - service.yaml
   - configmap.yaml
+  - networkpolicy.yaml
