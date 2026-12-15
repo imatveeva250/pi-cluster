@@ -3,4 +3,4 @@ kind: Namespace
 metadata:
   name: tailscale
   labels:
-    name: tailscale
+    pod-security.kubernetes.io/enforce: baseline
