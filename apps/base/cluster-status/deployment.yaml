@@ -16,6 +16,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
 
       containers:
         - name: cluster-status
@@ -23,6 +25,13 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+
+          # Keep serving for 5 s after the pod is taken out of the Service; without it a rollout
+          # gave about 2 s of 502 through the tunnel.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
 
           readinessProbe:
             httpGet:
