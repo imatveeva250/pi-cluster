@@ -16,3 +16,11 @@ spec:
           annotations:
             summary: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} is not Ready"
             description: "Not Ready for 15 minutes. Check with: flux get all -n {{ $labels.exported_namespace }} and flux events -n {{ $labels.exported_namespace }}"
+        - alert: FluxResourceSuspended
+          expr: gotk_resource_info{suspended="true"} == 1
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} is suspended"
+            description: "Suspended for 2 hours, so changes in main don't reach it. Find it with: flux get all -A --status-selector suspended=true, then flux resume it"
