@@ -18,7 +18,7 @@ jobs:
       - name: Run Renovate
         uses: renovatebot/github-action@v48.0.3
         with:
-          renovate-version: 45.41.3
+          renovate-version: 45.43.0
           token: ${{ secrets.RENOVATE_TOKEN }}
         env:
           RENOVATE_PLATFORM: github
