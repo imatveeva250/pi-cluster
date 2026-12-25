@@ -8,7 +8,8 @@ with the steps below ([0017](../decisions/0017-node-config-in-git.md)).
 
 | File | What it does |
 |---|---|
-| `etc/rancher/k3s/config.yaml` | k3s settings: the API certificate's extra addresses, Traefik, ServiceLB and the Helm controller off ([0004](../decisions/0004-disable-traefik-servicelb.md)), memory reservations and eviction ([0010](../decisions/0010-node-memory-reservations.md)) |
+| `etc/rancher/k3s/config.yaml` | k3s settings: the API certificate's extra addresses, Traefik, ServiceLB and the Helm controller off ([0004](../decisions/0004-disable-traefik-servicelb.md)), memory reservations and eviction ([0010](../decisions/0010-node-memory-reservations.md)), cluster DNS upstream from `k3s-resolv.conf` |
+| `etc/k3s-resolv.conf` | Public DNS servers for CoreDNS, so cluster DNS does not depend on Tailscale's resolver ([postmortem](../postmortems/2026-12-24-tailscale-key-expiry.md)) |
 | `etc/systemd/system/k3s.service.d/memory.conf` | `GOMEMLIMIT` for k3s ([0010](../decisions/0010-node-memory-reservations.md)) |
 | `etc/apt/apt.conf.d/20auto-upgrades` | Turns on the daily apt runs ([0012](../decisions/0012-unattended-upgrades.md)) |
 | `etc/apt/apt.conf.d/52unattended-upgrades-local` | No automatic reboot, Tailscale updates included ([0012](../decisions/0012-unattended-upgrades.md)) |
@@ -129,6 +130,6 @@ cd /tmp/node
 for f in $(find etc -type f); do sudo cmp -s "$f" "/$f" && echo "same      /$f" || echo "DIFFERENT /$f"; done
 ```
 
-Check: `same` for all five files. For a `DIFFERENT` line, `sudo diff "$f" "/$f"` shows what
+Check: `same` for all six files. For a `DIFFERENT` line, `sudo diff "$f" "/$f"` shows what
 changed. Decide which side is right: change the node through these steps, or change the file
 in Git through a pull request.

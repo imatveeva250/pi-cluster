@@ -170,6 +170,7 @@ Flux applies it as five Kustomizations:
 - [2026-10-28](docs/postmortems/2026-10-28-security-advisories.md) Two security advisories in one week: eMudhra CA keys and Tailworm
 - [2026-11-04](docs/postmortems/2026-11-04-github-outage.md) Flux could not fetch from GitHub during a GitHub outage
 - [2026-11-11](docs/postmortems/2026-11-11-coredns-memory-pressure.md) CoreDNS restarted and the node went NotReady under memory pressure
+- [2026-12-24](docs/postmortems/2026-12-24-tailscale-key-expiry.md) Cluster DNS failed for 25 hours after the node's Tailscale key expired
 
 ## Runbooks
 
